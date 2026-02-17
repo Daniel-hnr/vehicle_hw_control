@@ -33,13 +33,25 @@ class PCA9685:
         pwm_value = int((pulse_us / 20000.0) * 4096)
         return pwm_value
 
-    def set_pwm(self, channel, duty):
-        base = 0x06 + (channel * 4)
+    def set_pwm(self,channel, duty):
+        BASE = 0x06 + (channel * 4)
 
-        self.bus.write_byte_data(self.address, base, 0)
-        self.bus.write_byte_data(self.address, base + 1, 0)
-        self.bus.write_byte_data(self.address, base + 2, duty & 0xFF)
-        self.bus.write_byte_data(self.address, base + 3, duty >> 8)
+        if duty <= 0:
+            self.bus.write_byte_data(self.address, BASE, 0)
+            self.bus.write_byte_data(self.address, BASE + 1, 0)
+            self.bus.write_byte_data(self.address, BASE + 2, 0)
+            self.bus.write_byte_data(self.address, BASE + 3, 0x10)
+        elif duty >= 4095:
+            self.bus.write_byte_data(self.address, BASE, 0)
+            self.bus.write_byte_data(self.address, BASE + 1, 0x10)
+            self.bus.write_byte_data(self.address, BASE + 2, 0)
+            self.bus.write_byte_data(self.address, BASE + 3, 0)
+        else:
+            self.bus.write_byte_data(self.address, BASE, 0)
+            self.bus.write_byte_data(self.address, BASE + 1, 0)
+            self.bus.write_byte_data(self.address, BASE + 2, duty & 0xFF)
+            self.bus.write_byte_data(self.address, BASE + 3, duty >> 8)
+
 
     def set_angle(self, channel, angle):
         duty = self.angle_to_pwm(angle)
